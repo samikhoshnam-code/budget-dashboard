@@ -153,20 +153,26 @@ function lchart(labels,series,o={}){const W=o.W||640,H=o.H||250,pl_=34,pr=14,pt=
  labels.forEach((l,i)=>{s+=`<text x="${W-pr-i*st}" y="${H-8}" text-anchor="middle" style="fill:var(--ink)">${l}</text>`});
  series.forEach(sr=>{const pts=sr.v.map((v,i)=>v==null?null:[W-pr-i*st,y(v)]).filter(Boolean);s+=`<polyline fill="none" style="stroke:${sr.c}" stroke-width="2.6" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" style="fill:${sr.c}"/>`).join('')});return s+'</svg>'}
 function tbl(h,rows,tot){return `<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}${tot?`<tr>${tot.map(x=>`<th>${x}</th>`).join('')}</tr>`:''}</table>`}
-function sales(){const M=MET();if(!M)return noProd();const S=M.sm,rank=[...M.ths].sort((a,b)=>M.sale[b].v-M.sale[a].v),top=rank.slice(0,6);
+function sales(){const M=MET();if(!M)return noProd();const S=M.sm,rank=[...M.ths].sort((a,b)=>M.sale[b].v-M.sale[a].v),top=rank.slice(0,5);
  const oth=(m,f_)=>Object.entries(m.c).filter(([k])=>f_(k)).reduce((s,[,x])=>[s[0]+x[0],s[1]+x[1]],[0,0]);
  const ser=top.map((t,i)=>({n:'ضخامت '+T(t),c:COL[i],v:S.map(m=>(m.c[t]||[0,0])[1])}));
  ser.push({n:'سایر ضخامت‌ها',c:COL[6],v:S.map(m=>oth(m,k=>pl(k)&&!top.includes(k))[1])});ser.push({n:'سرورق، پوسته و ضایعات',c:COL[7],v:S.map(m=>oth(m,k=>!pl(k))[1])});
  const tq=sum(S.map(m=>sum(Object.values(m.c).map(x=>x[0])))),tv=sum(S.map(m=>sum(Object.values(m.c).map(x=>x[1])))),items=ser.map(x=>({k:x.n,v:sum(x.v)})).filter(x=>x.v>0);
  const lt=['8','10','12','15','20','25','30'].filter(t=>M.sale[t]),lines=lt.map((t,i)=>({n:'ضخامت '+T(t),c:COL[i],v:S.map(m=>{const x=m.c[t];return x&&x[0]>50?x[1]/x[0]*1000:null})}));
  const rowsT=top.map(t=>['ضخامت '+T(t),f(M.sale[t].q,0),f(M.sale[t].v,0),f(M.sale[t].p,0),f(M.sale[t].v/tv*100,0)+'٪']);
- const rest=rank.slice(6),rq=sum(rest.map(t=>M.sale[t].q)),rv=sum(rest.map(t=>M.sale[t].v)),sq=sum(S.map(m=>oth(m,k=>!pl(k))[0])),sv=sum(S.map(m=>oth(m,k=>!pl(k))[1]));
+ const rest=rank.slice(5),rq=sum(rest.map(t=>M.sale[t].q)),rv=sum(rest.map(t=>M.sale[t].v)),sq=sum(S.map(m=>oth(m,k=>!pl(k))[0])),sv=sum(S.map(m=>oth(m,k=>!pl(k))[1]));
  rowsT.push(['سایر ضخامت‌ها',f(rq,0),f(rv,0),f(rq?rv/rq*1000:0,0),f(rv/tv*100,0)+'٪']);rowsT.push(['سرورق، پوسته و ضایعات',f(sq,0),f(sv,0),f(sq?sv/sq*1000:0,0),f(sv/tv*100,0)+'٪']);
+ const qv=(m,k)=>(m.c[k]||[0,0])[0],qrow=(lab,fn)=>{const v=S.map(fn);return [lab].concat(v.map(x=>x?f(x,0):'—'),[f(sum(v),0)])};
+ const qrows=top.map(t=>qrow('ضخامت '+T(t),m=>qv(m,t)));qrows.push(qrow('سایر ضخامت‌ها',m=>oth(m,k=>pl(k)&&!top.includes(k))[0]));qrows.push(qrow('سرورق، پوسته و ضایعات',m=>oth(m,k=>!pl(k))[0]));
+ const totQ=S.map(m=>sum(Object.values(m.c).map(x=>x[0]))),totV=S.map(m=>sum(Object.values(m.c).map(x=>x[1])));
+ const qtable=tbl(['ضخامت'].concat(S.map(m=>m.n),['جمع']),qrows,['جمع فروش (تن)'].concat(totQ.map(x=>f(x,0)),[f(sum(totQ),0)])).replace('</table>','<tr><td>مبلغ فروش (میلیارد ریال)</td>'+totV.map(x=>`<td>${f(x,0)}</td>`).join('')+`<td>${f(sum(totV),0)}</td></tr></table>`);
  $('view').innerHTML=`<div class="kpis">${kp(f(tq,0),'کل فروش (تن)')}${kp(f(tv,0),'مبلغ فروش (میلیارد ریال)')}${kp(f(tv/tq*1000,0),'میانگین قیمت (میلیون ریال/تن)')}${kp('ضخامت '+T(top[0]),'پرفروش‌ترین از نظر مبلغ')}</div>
- <div class="g12" style="grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr)">${P('مبلغ فروش ماهانه به تفکیک ضخامت ورق (میلیارد ریال)',vchart(S.map(m=>m.n),ser,{stacked:true,W:1050,H:190,pb:30}),'c8',leg(ser.map(x=>[x.n,x.c])))}
- ${P('سهم هر ضخامت از مبلغ فروش',donut(items,tv),'c4')}
- ${P('قیمت فروش هر تن به تفکیک ضخامت (میلیون ریال)',lchart(S.map(m=>m.n),lines,{W:600,H:250}),'c5',leg(lines.map(x=>[x.n,x.c])))}
- ${P('جدول فروش تجمعی به تفکیک ضخامت',tbl(['ضخامت','تن','میلیارد ریال','قیمت (م.ر/تن)','سهم'],rowsT,['جمع',f(tq,0),f(tv,0),f(tv/tq*1000,0),'۱۰۰٪']),'c7 big')}</div>`}
+ <div class="g12" style="grid-template-rows:minmax(0,1fr) minmax(0,1fr)">${P('مبلغ فروش ماهانه به تفکیک ضخامت ورق (میلیارد ریال)',vchart(S.map(m=>m.n),ser,{stacked:true,W:650,H:200,pb:30}),'c5',leg(ser.map(x=>[x.n,x.c])))}
+ ${P('مقدار فروش ماهانه به تفکیک ضخامت (تن)',qtable,'c7 big')}
+ ${P('سهم هر ضخامت از مبلغ فروش',donut(items,tv),'c3')}
+ ${P('قیمت فروش هر تن به تفکیک ضخامت (میلیون ریال)',lchart(S.map(m=>m.n),lines,{W:520,H:240}),'c4',leg(lines.map(x=>[x.n,x.c])))}
+ ${P('جدول فروش تجمعی به تفکیک ضخامت',tbl(['ضخامت','تن','میلیارد ریال','قیمت (م.ر/تن)','سهم'],rowsT,['جمع',f(tq,0),f(tv,0),f(tv/tq*1000,0),'۱۰۰٪']),'c5 big')}</div>`}
+
 function prodTab(){const M=MET();if(!M)return noProd();const R=M.rm,last=R[R.length-1],lbl=m=>m.label.split(' ')[0];
  const tp=sum(R.map(m=>m.prod)),tpl=sum(R.map(PP));
  const cause={};R.forEach(m=>Object.entries(m.stops).forEach(([k,v])=>cause[k]=(cause[k]||0)+v));const rk=Object.entries(cause).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),tc=rk.slice(0,5);
