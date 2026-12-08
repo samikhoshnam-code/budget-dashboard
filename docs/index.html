@@ -36,7 +36,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 24px 14
 .br{display:flex;justify-content:space-between;padding:3px 2px;border-bottom:1px solid var(--line);font-size:14px}.br b{font-variant-numeric:tabular-nums}.br.dim{opacity:.35}.neg{color:var(--o)}.br.tot{border-bottom:0;font-weight:700;color:var(--b);margin-top:2px}
 .dn{display:flex;align-items:center;gap:10px;height:100%}.dn svg{flex:0 0 46%;width:46%;height:auto;max-height:100%}.dl{flex:1;font-size:13px;line-height:1.75}.dl div{white-space:nowrap}.dl s{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:6px;text-decoration:none}.dl b{float:left}
 .ins{display:flex;flex-direction:column;justify-content:space-evenly;height:100%}.ins div{background:var(--bg);border-radius:8px;padding:8px 12px;color:var(--b);font-weight:600;font-size:14px}
-.adv{margin:0;padding:0 16px 0 0;font-size:13.5px;line-height:1.65}.adv li{margin-bottom:7px}.big table th,.big table td{font-size:15px;padding:4px 10px}.tall{grid-row:span 2}.fa{width:130px;text-align:left;font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink)}.mut{color:var(--mut);font-size:12px}.pay select{font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink);width:100%}td.num{text-align:left;white-space:nowrap}.pay textarea,.pay input[type=password]{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}.pay textarea{height:70px;direction:ltr;font-family:monospace;font-size:12px}.ok{color:#2E9E8F;font-weight:700}.cut{color:var(--o);font-weight:600}.off{opacity:.5}.note{color:var(--mut);font-size:13px;margin:8px 0;text-align:center}
+.adv{margin:0;padding:0 16px 0 0;font-size:13.5px;line-height:1.65}.adv li{margin-bottom:7px}.big table th,.big table td{font-size:15px;padding:4px 10px}.tall{grid-row:span 2}.pvb{flex:none;display:flex;gap:8px;margin-bottom:2px}.pvb button{font:inherit;font-size:14px;border:2px solid var(--b);color:var(--b);background:transparent;border-radius:12px;padding:4px 16px;cursor:pointer;font-weight:600}.pvb button.on{background:var(--b);color:#fff}.fa{width:130px;text-align:left;font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink)}.mut{color:var(--mut);font-size:12px}.pay select{font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink);width:100%}td.num{text-align:left;white-space:nowrap}.pay textarea,.pay input[type=password]{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}.pay textarea{height:70px;direction:ltr;font-family:monospace;font-size:12px}.ok{color:#2E9E8F;font-weight:700}.cut{color:var(--o);font-weight:600}.off{opacity:.5}.note{color:var(--mut);font-size:13px;margin:8px 0;text-align:center}
 table{width:100%;border-collapse:collapse}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}th{color:var(--b)}
 #login{position:fixed;inset:0;background:var(--nav);display:flex;align-items:center;justify-content:center;z-index:9}
 #login form{background:var(--card);padding:34px;border-radius:16px;width:min(400px,90vw);text-align:center}
@@ -67,7 +67,7 @@ html,body{height:auto}body{width:1500px;height:1000px;overflow:hidden;zoom:.7;di
 <script>
 const $=s=>document.getElementById(s),f=(n,d=1)=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
 const COL=['#1B4F8A','#FF7F0E','#3B3F9E','#0F8BFF','#6A0F7A','#E5703A','#2E9E8F','#8FA3BF','#C0392B','#F2B134'];
-const TABS=[['ov','بودجه'],['pr','تولید'],['sl','فروش'],['ad','مشاور مدیریتی'],['pay','لیست پرداخت']];
+const TABS=[['ov','بودجه'],['pr','تولید'],['sl','فروش'],['ad','مشاور مدیریتی'],['pyr','حقوق و دستمزد'],['pay','لیست پرداخت']];
 let D,sel='',over=false,tab='ov',mk='';
 async function dec(pw){const e=await (await fetch('data.enc?'+Date.now())).json(),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
@@ -105,11 +105,11 @@ function donut(items,tot,selK){let off=0;const R=70,C=2*Math.PI*R;
  const a=items.map((c,i)=>{const l=c.v/tot*C,s=`<circle r="${R}" cx="110" cy="110" fill="none" stroke="${COL[i%10]}" stroke-width="${selK==c.k?36:28}" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 110 110)" opacity="${selK&&selK!=c.k?.3:1}"/>`;off+=l;return s}).join('');
  return `<div class="dn"><svg viewBox="0 0 220 220">${a}<text x="110" y="110" text-anchor="middle" style="font-size:26px;font-weight:700;fill:var(--ink)">${f(tot,0)}</text><text x="110" y="132" text-anchor="middle" style="font-size:13px">جمع</text></svg><div class="dl">${items.map((c,i)=>`<div><s style="background:${COL[i%10]}"></s>${c.k}<b>${f(c.v/tot*100,0)}٪</b></div>`).join('')}</div></div>`}
 function draw(){const M=D.months[mk],all=M.cats;
- $('ptitle').textContent=({ov:'بودجه – '+M.label,rv:'اقلام نیازمند تایید – '+M.label,sl:'فروش',pr:'تولید',ad:'مشاور مدیریتی',pay:'لیست پرداخت'})[tab];
+ $('ptitle').textContent=({ov:'بودجه – '+M.label,rv:'اقلام نیازمند تایید – '+M.label,sl:'فروش',pr:'تولید',ad:'مشاور مدیریتی',pay:'لیست پرداخت',pyr:'حقوق و دستمزد'})[tab];
  document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.t==tab?'on':'');
- $('flt').hidden=(tab=='sl'||tab=='pr'||tab=='ad'||tab=='pay');$('rvbtn').textContent='اقلام نیازمند تایید ('+f(M.rev,0)+')';
+ $('flt').hidden=(tab=='sl'||tab=='pr'||tab=='ad'||tab=='pay'||tab=='pyr');$('rvbtn').textContent='اقلام نیازمند تایید ('+f(M.rev,0)+')';
  $('cat').innerHTML='<option value="">همه دسته‌ها</option>'+all.map(c=>`<option>${c.k}</option>`).join('');$('cat').value=sel;
- if(tab=='rv')return review(M);if(tab=='sl')return sales();if(tab=='pr')return prodTab();if(tab=='ad')return advisor();if(tab=='pay')return payTab();
+ if(tab=='rv')return review(M);if(tab=='sl')return sales();if(tab=='pr')return prodTab();if(tab=='ad')return advisor();if(tab=='pay')return payTab();if(tab=='pyr')return payrollTab();
  const vis=all.filter(c=>!over||c.x>c.a),use=sel?all.filter(c=>c.k==sel):vis;
  const A=use.reduce((s,c)=>s+c.a,0),Q=use.reduce((s,c)=>s+(c.q||0),0),X=use.reduce((s,c)=>s+c.x,0),V=X-A,R=use.reduce((s,c)=>s+(c.p||0)+c.a-c.x,0),tot=all.reduce((s,c)=>s+c.x,0)||1;
  const mx=Math.max(...vis.map(c=>Math.max(c.a,c.x)),1);
@@ -253,7 +253,7 @@ function xlsxBytes(rows,o={}){const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':
   'xl/worksheets/sheet1.xml':X+`<worksheet ${NS}><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>${cols}</cols><sheetData>${sd}</sheetData></worksheet>`})}
 function dlFile(u8,name,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:mime||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
-let DEC=null,FIN=null,PSORT='';const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+let DEC=null,FIN=null,PSORT='',PV='sum';const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function decodeSel(code,pw){const p=code.trim().split('.');if(p[0]!='PAY1'||p.length!=4)throw new Error('format');
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(p[1]),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -295,4 +295,49 @@ function payTab(){const PY=D.pay;if(!PY||!PY.items.length)return noProd('شیت 
   const body=r.map(x=>`<tr><td>${pd(x[0])}</td><td>${pd(x[1])}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td class="num">${rl(x[5])}</td><td class="num">${x[6]===''?'':rl(x[6])}</td><td>${x[7]}</td><td class="num">${x[8]===''?'':rl(x[8])}</td><td>${chg(x[9])}</td><td>${x[10]}</td></tr>`).join('');
   printDoc(`<h2>${only?'موارد تایید‌شده مدیریت':'لیست پرداخت'} – تاریخ لیست ${pd(PY.list)}</h2><p>تاریخ چاپ: ${tdy} – جمع ${only?'لیست موارد تایید‌شده':'لیست'}: ${rl(tr[5])} ریال – جمع تایید نهایی: ${rl(tr[8])} ریال</p><table><tr>${colsN.map(c=>`<th>${c}</th>`).join('')}</tr>${body}<tr><th colspan="5">جمع</th><th class="num">${rl(tr[5])}</th><th class="num">${tr[6]?rl(tr[6]):''}</th><th></th><th class="num">${rl(tr[8])}</th><th>${chg(tr[9])}</th><th></th></tr></table><div style="margin-top:26px;display:flex;justify-content:space-between;font-size:13px"><span>امضای مدیریت: ..............................</span><span>تاریخ: ..............................</span></div>`)};
  $('pprt').onclick=()=>prn(false);$('pprs').onclick=()=>prn(true)}
+
+function payrollTab(){const PR=D.payroll;if(!PR||!PR.order.length)return noProd('خلاصه حقوق و دستمزد (PDF) را در پوشه input بگذارید و update.bat را اجرا کنید.');
+ const ms=PR.order.map(k=>Object.assign({k},PR.months[k])),nm=m=>m.label.split(' ')[0],L=ms[ms.length-1],Pv=ms.length>1?ms[ms.length-2]:null,b1=n=>f(n/1e9,1),b2=n=>f(n/1e9,2),pc=(a,b)=>b?sg((a/b-1)*100)+'٪':'—';
+ const net=m=>m.alh+m.pay,tons=m=>{const r=D.rep&&D.rep.months[m.k];return r?r.prod:0},hrR=m=>m.ot[1]?m.ot[0]/m.ot[1]:0;
+ const kP=(b,s,h)=>`<div class="kpi ${h?'hot':''}"><b style="font-size:26px">${b}</b><span>${s}</span></div>`;
+ const kpis=`<div class="kpis">${kP(b1(net(L)),'جمع پرداختی '+nm(L)+' (علی‌الحساب + قابل پرداخت) – میلیارد ریال')}${kP(b1(L.tot),'جمع ناخالص حقوق '+nm(L)+' – میلیارد ریال')}${kP(b1(L.sev),'ذخیره سنوات '+nm(L)+' (جدا از جمع) – میلیارد ریال')}${kP(b1(L.g.ot),'اضافه‌کاری '+nm(L)+' – '+f(L.ot[1],0)+' ساعت')}${kP(b1(L.g.bonus),'کارانه تولید '+nm(L)+' – میلیارد ریال')}</div>`;
+ const bar=`<div class="pvb">${[['sum','خلاصه و ترکیب'],['ot','اضافه‌کاری و کارانه'],['ded','کسورات و مساعده']].map(x=>`<button data-v="${x[0]}" class="${PV==x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+ const T_=(hd,rows,tot)=>tbl(hd,rows,tot);
+ let body='';
+ if(PV=='sum'){
+  const rows=ms.map(m=>[nm(m),f(m.hc,0),b2(m.alh),b2(m.pay),`<b>${b2(net(m))}</b>`,b2(m.tot),b2(m.sev),b2(m.share),b2(m.tot+m.share)]);
+  const tot=['جمع','',b1(sum(ms.map(m=>m.alh))),b1(sum(ms.map(m=>m.pay))),b1(sum(ms.map(net))),b1(sum(ms.map(m=>m.tot))),'—',b1(sum(ms.map(m=>m.share))),b1(sum(ms.map(m=>m.tot+m.share)))];
+  const crow=ms.map(m=>[nm(m),b2(m.g.base),b2(m.g.ot),b2(m.g.shift),b2(m.g.family),b2(m.g.bonus),b2(m.g.bon),b2(m.g.other),`<b>${b2(m.tot)}</b>`]);
+  const ctot=['جمع',...['base','ot','shift','family','bonus','bon','other'].map(k=>b1(sum(ms.map(m=>m.g[k])))),b1(sum(ms.map(m=>m.tot)))];
+  const ins=[];const net0=ms[0],pk=[...ms].sort((a,b)=>net(b)-net(a))[0];
+  ins.push(`جمع پرداختی ${nm(L)} ${b1(net(L))} میلیارد ریال است${Pv?` (${pc(net(L),net(Pv))} نسبت به ${nm(Pv)}؛ ${pc(net(L),net(net0))} نسبت به ${nm(net0)})`:''}؛ بیشترین ماه ${nm(pk)} با ${b1(net(pk))}.`);
+  ins.push(`جمع ناخالص از ${b1(net0.tot)} در ${nm(net0)} به ${b1(L.tot)} در ${nm(L)} رسیده (${pc(L.tot,net0.tot)}). هزینه کل کارفرما با سهم کارفرما ${b1(L.tot+L.share)} میلیارد ریال است.`);
+  ins.push(`ناخالص هر نفر در ${nm(L)}: ${f(L.tot/L.hc/1e6,0)} میلیون ریال با ${f(L.hc,0)} نفر؛ سهم کارفرما ${f(L.share/L.tot*100,0)}٪ ناخالص.`);
+  ins.push(`ترکیب ${nm(L)}: حقوق پایه ${f(L.g.base/L.tot*100,0)}٪، اضافه‌کاری ${f(L.g.ot/L.tot*100,0)}٪، کارانه تولید ${f(L.g.bonus/L.tot*100,0)}٪ و مزایای شیفت و ایام ${f(L.g.shift/L.tot*100,0)}٪ ناخالص.`);
+  ins.push(`ذخیره سنوات ${nm(L)} ${b1(L.sev)} میلیارد ریال است و در جمع ناخالص نیست (${nm(net0)} به‌دلیل محاسبه ابتدای سال بالاست: ${b1(net0.sev)}).`);
+  body=`<div class="g12" style="grid-template-rows:minmax(0,1fr) minmax(0,1fr)">${P('خلاصه ماهانه حقوق و دستمزد (میلیارد ریال)',T_(['ماه','نفرات','علی‌الحساب','قابل پرداخت','جمع پرداختی','جمع ناخالص','ذخیره سنوات','سهم کارفرما','هزینه کل'],rows,tot),'c7 big')}${P('جمع پرداختی و جمع ناخالص ماهانه (میلیارد ریال)',vchart(ms.map(nm),[{n:'جمع پرداختی',c:'var(--b)',v:ms.map(m=>net(m)/1e9)},{n:'جمع ناخالص',c:'var(--q)',v:ms.map(m=>m.tot/1e9)}],{W:650,H:200,pb:30}),'c5',leg([['جمع پرداختی (علی‌الحساب + قابل پرداخت)','var(--b)'],['جمع ناخالص','var(--q)']]))}
+  ${P('ترکیب جمع ناخالص (میلیارد ریال) – حقوق پایه: مزد مبنا، سنوات، خارج از مرکز، فوق‌العاده مخصوص، فوق شغل و ترمیمی',T_(['ماه','حقوق پایه','اضافه‌کاری','شیفت و ایام کاری','مسکن، اولاد، تاهل','کارانه تولید','بن کارگری','سایر','جمع ناخالص'],crow,ctot),'c7 big')}${P('نکات تحلیلی',`<div class="ins">${ins.map(x=>`<div>${x}</div>`).join('')}</div>`,'c5')}</div>`;
+ }else if(PV=='ot'){
+  const orow=ms.map((m,i)=>{const p=i?ms[i-1]:null;return[nm(m),b2(m.g.ot),f(m.ot[1],0),m.ot[1]?f(hrR(m)/1e6,2):'—',f(m.ot[1]/m.hc,1),f(m.g.ot/m.g.base*100,1)+'٪',p?pc(m.g.ot,p.g.ot):'—',p?pc(m.ot[1],p.ot[1]):'—']});
+  const sH=sum(ms.map(m=>m.ot[1])),sA=sum(ms.map(m=>m.g.ot));
+  const otot=['جمع / میانگین',b1(sA),f(sH,0),f(sA/sH/1e6,2),f(sH/sum(ms.map(m=>m.hc)),1),f(sA/sum(ms.map(m=>m.g.base))*100,1)+'٪','',''];
+  const brow=ms.map((m,i)=>{const p=i?ms[i-1]:null,tn=tons(m);return[nm(m),m.g.bonus?b2(m.g.bonus):'—',tn?f(tn,0):'—',m.g.bonus&&tn?f(m.g.bonus/tn/1e6,2):'—',m.g.bonus?f(m.g.bonus/m.tot*100,1)+'٪':'—',p&&p.g.bonus&&m.g.bonus?pc(m.g.bonus,p.g.bonus):'—']});
+  const sB=sum(ms.map(m=>m.g.bonus));
+  body=`<div class="g12" style="grid-template-rows:minmax(0,1fr) minmax(0,1fr)">${P('اضافه‌کاری ماهانه: مبلغ و ساعت (مبلغ میلیارد ریال، نرخ میلیون ریال بر ساعت)',T_(['ماه','مبلغ','ساعت','نرخ هر ساعت','ساعت هر نفر','سهم از حقوق پایه','تغییر مبلغ','تغییر ساعت'],orow,otot),'c7 big')}${P('مبلغ اضافه‌کاری ماهانه (میلیارد ریال)',vchart(ms.map(nm),[{n:'اضافه‌کاری',c:'var(--b)',v:ms.map(m=>m.g.ot/1e9),cc:ms.map(m=>m.g.ot>sA/ms.length*1.05?'#FF7F0E':null)}],{W:650,H:200,pb:30}),'c5',leg([['اضافه‌کاری','var(--b)'],['بالاتر از میانگین','var(--o)']]))}
+  ${P('کارانه تولید (پاداش افزایش تولید) و ارتباط آن با تولید ورق',T_(['ماه','کارانه (میلیارد ریال)','تولید ورق (تن)','کارانه هر تن (میلیون ریال)','سهم از ناخالص','تغییر کارانه'],brow,['جمع',b1(sB),f(sum(ms.map(tons)),0),'','','']),'c7 big')}${P('کارانه تولید ماهانه (میلیارد ریال)',vchart(ms.map(nm),[{n:'کارانه تولید',c:'var(--b)',v:ms.map(m=>m.g.bonus/1e9)}],{W:650,H:200,pb:30}),'c5')}</div>`;
+ }else{
+  const drow=ms.map(m=>[nm(m),b2(m.tax),b2(m.ins[0]),b2(m.ins[1]),b2(m.fund[0]),b2(m.loan),b2(m.adv),b2(m.inst),b2(m.court),b2(m.sick[0]+m.absent[0]+m.unpaid[0])]);
+  const dtot=['جمع',...[m=>m.tax,m=>m.ins[0],m=>m.ins[1],m=>m.fund[0],m=>m.loan,m=>m.adv,m=>m.inst,m=>m.court,m=>m.sick[0]+m.absent[0]+m.unpaid[0]].map(fn=>b1(sum(ms.map(fn))))];
+  const arow=ms.map((m,i)=>{const p=i?ms[i-1]:null;return[nm(m),f(m.sick[1],0),f(m.absent[1],0),f(m.unpaid[1],0),f((m.sick[1]+m.absent[1]+m.unpaid[1])/m.hc,1),m.adv?b2(m.adv):'—',p&&p.adv&&m.adv?pc(m.adv,p.adv):'—']});
+  const maxA=[...ms].sort((a,b)=>b.adv-a.adv)[0],ins=[];
+  ins.push(`مساعده از ${b2(ms[0].adv)} میلیارد ریال در ${nm(ms[0])} به ${b2(L.adv)} در ${nm(L)} رسیده؛ بیشترین ماه ${nm(maxA)} با ${b2(maxA.adv)}. رشد مساعده فشار نقدینگی ایجاد می‌کند و باید سقف آن مشخص شود.`);
+  ins.push(`مالیات ${nm(L)} ${b2(L.tax)} میلیارد ریال و بیمه تامین اجتماعی (سهم کارمند) ${b2(L.ins[0])} میلیارد است؛ سهم کارفرما از همین بیمه ${b2(L.ins[1])} میلیارد ریال.`);
+  ins.push(`اقساط وام‌ها (نوبتی قرض‌الحسنه و ضروری) ${b2(L.loan)} میلیارد ریال در ${nm(L)} از حقوق کسر شده است.`);
+  ins.push(`ساعت غیبت و بیماری ${nm(L)}: ${f(L.sick[1]+L.absent[1],0)} ساعت (${f((L.sick[1]+L.absent[1])/L.hc,1)} ساعت هر نفر).`);
+  ins.push(`خرید از فروشگاه‌های زنجیره‌ای ${b2(L.chain)} میلیارد ریال در ${nm(L)} از حقوق کسر شده است.`);
+  body=`<div class="g12" style="grid-template-rows:minmax(0,1fr) minmax(0,1fr)">${P('کسورات و تعهدات ماهانه (میلیارد ریال)',T_(['ماه','مالیات','بیمه (کارمند)','بیمه (سهم کارفرما)','صندوق پس‌انداز','وام‌ها','مساعده','اقساط و کتاب','اجرای ثبت','غیبت و بیماری'],drow,dtot),'c7 big')}${P('مساعده ماهانه (میلیارد ریال)',vchart(ms.map(nm),[{n:'مساعده',c:'var(--b)',v:ms.map(m=>m.adv/1e9),cc:ms.map(m=>m===maxA?'#FF7F0E':null)}],{W:650,H:200,pb:30}),'c5')}
+  ${P('غیبت، بیماری، مرخصی بدون حقوق و مساعده',T_(['ماه','بیماری (ساعت)','غیبت (ساعت)','مرخصی بدون حقوق (ساعت)','ساعت هر نفر','مساعده (میلیارد)','تغییر مساعده'],arow),'c7 big')}${P('نکات تحلیلی',`<div class="ins">${ins.map(x=>`<div>${x}</div>`).join('')}</div>`,'c5')}</div>`;
+ }
+ $('view').innerHTML=kpis+bar+body;
+ document.querySelectorAll('.pvb button').forEach(b=>b.onclick=()=>{PV=b.dataset.v;payrollTab()})}
 </script></body></html>
