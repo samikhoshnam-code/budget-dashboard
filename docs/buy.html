@@ -42,7 +42,7 @@ input.amt{width:120px;text-align:left}input.note{min-width:120px}
 <div style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap"><button id="prt">چاپ کل لیست</button><button id="prts">چاپ موارد انتخابی</button><button id="xl">دانلود اکسل</button><button id="all">انتخاب همه</button><button id="none">برداشتن همه</button><button class="pri" id="send">ساخت کد و ارسال</button></div></div>
 <table><thead><tr><th></th><th>تاریخ</th><th>گروه</th><th>طرف مقابل</th><th>بابت</th><th>مبلغ لیست (ریال)</th><th>مبلغ پرداخت پیشنهادی (ریال)</th><th>توضیح</th></tr></thead><tbody id="rows"></tbody></table>
 <div id="ptab"></div>
-<div id="out" hidden><b>کد انتخاب شما</b><p class="mut">این کد رمزگذاری‌شده است. آن را (کپی یا فایل) برای مدیر مالی بفرستید؛ بدون رمز مدیر خرید خوانده نمی‌شود.</p>
+<div id="out" hidden><b>کد انتخاب شما</b><p class="mut">این کد رمزگذاری‌شده است. آن را (کپی یا فایل) برای مدیر مالی بفرستید؛ فقط سایت اصلی مدیریت می‌تواند آن را باز کند.</p>
 <textarea id="code" readonly></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="copy">کپی کد</button><button id="dl">دانلود فایل</button><button id="share">اشتراک‌گذاری</button></div><div id="msg" class="mut" style="margin-top:6px"></div></div>
 </main>
 <script>
@@ -69,10 +69,10 @@ function sum(){let t=0;P.items.forEach(it=>{const s=sel[it.id];if(s.on)t+=s.a});
 $('all').onclick=()=>{vis().forEach(it=>sel[it.id].on=true);save();draw()};$('none').onclick=()=>{P.items.forEach(it=>sel[it.id].on=false);save();draw()};
 $('send').onclick=async()=>{const items=P.items.filter(it=>sel[it.id].on&&sel[it.id].a>0).map(it=>({i:it.id,a:sel[it.id].a,n:sel[it.id].n}));
  if(!items.length){alert('هیچ ردیفی انتخاب نشده است.');return}
- const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it_=200000,k=await key(PW,salt,it_,['encrypt']);
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it_=200000,k=P.k?await crypto.subtle.importKey('raw',b64(P.k),'AES-GCM',false,['encrypt']):await key(PW,salt,it_,['encrypt']);
  const pl={v:1,list:P.list,ts:new Date().toISOString(),items};
  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(pl))));
- const code='PAY1.'+tb(salt)+'.'+tb(iv)+'.'+tb(ct);$('code').value=code;$('out').hidden=false;$('out').scrollIntoView({behavior:'smooth'});$('msg').textContent='کد ساخته شد. '+f(items.length)+' ردیف، جمع '+f(items.reduce((s,x)=>s+x.a,0))+' ریال.'};
+ const code=P.k?'PAY2.'+tb(iv)+'.'+tb(ct):'PAY1.'+tb(salt)+'.'+tb(iv)+'.'+tb(ct);$('code').value=code;$('out').hidden=false;$('out').scrollIntoView({behavior:'smooth'});$('msg').textContent='کد ساخته شد. '+f(items.length)+' ردیف، جمع '+f(items.reduce((s,x)=>s+x.a,0))+' ریال.'};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('msg').textContent='کد کپی شد.'}catch(x){$('code').select();document.execCommand('copy');$('msg').textContent='کد کپی شد.'}};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('code').value],{type:'text/plain'}));a.download='payment-selection-'+P.list.replace(/\//g,'-')+'.txt';a.click()};
 $('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'انتخاب پرداخت',text:$('code').value})}catch(x){}}else $('msg').textContent='در این مرورگر اشتراک‌گذاری نیست؛ کد را کپی کنید یا فایل را دانلود کنید.'};
