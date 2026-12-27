@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Tahoma,Vazirmatn,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 header{flex:none;background:var(--nav);color:#fff;padding:10px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 header h1{margin:0;font-size:22px}.dates{display:flex;gap:22px;font-size:13px}.dates div{display:flex;flex-direction:column;align-items:center;line-height:1.35}.dates span{opacity:.8;font-size:12px}.dates b{font-weight:600;font-size:14px}.hr{display:flex;gap:10px;align-items:center}.prt{font:inherit;font-size:15px;color:var(--nav);background:#fff;border:2px solid #fff;border-radius:16px;padding:6px 20px;cursor:pointer;font-weight:700}.pronly{display:none;font-size:14px;opacity:.9}
-.tabs{display:flex;gap:10px}.tabs button{font:inherit;font-size:15px;color:#fff;background:transparent;border:2px solid #fff;border-radius:16px;padding:6px 20px;cursor:pointer;font-weight:600}
+.tabs{display:flex;gap:10px}.tabs button{font:inherit;font-size:15px;color:#fff;background:transparent;border:2px solid #fff;border-radius:16px;padding:6px 13px;cursor:pointer;font-weight:600}
 .tabs button.on{background:#fff;color:var(--nav)}
 main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 24px 14px}
 .filters{flex:none;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
@@ -67,7 +67,7 @@ html,body{height:auto}body{width:1500px;height:1000px;overflow:hidden;zoom:.7;di
 <script>
 const $=s=>document.getElementById(s),f=(n,d=1)=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
 const COL=['#1B4F8A','#FF7F0E','#3B3F9E','#0F8BFF','#6A0F7A','#E5703A','#2E9E8F','#8FA3BF','#C0392B','#F2B134'];
-const TABS=[['ov','بودجه'],['pr','تولید'],['sl','فروش'],['ad','مشاور مدیریتی'],['pyr','حقوق و دستمزد'],['pay','لیست پرداخت']];
+const TABS=[['ov','بودجه'],['pr','تولید'],['sl','فروش'],['mat','مواد اولیه'],['ad','مشاور مدیریتی'],['pyr','حقوق و دستمزد'],['pay','لیست پرداخت']];
 let D,sel='',over=false,tab='ov',mk='';
 async function dec(pw){const e=await (await fetch('data.enc?'+Date.now())).json(),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
@@ -105,11 +105,11 @@ function donut(items,tot,selK){let off=0;const R=70,C=2*Math.PI*R;
  const a=items.map((c,i)=>{const l=c.v/tot*C,s=`<circle r="${R}" cx="110" cy="110" fill="none" stroke="${COL[i%10]}" stroke-width="${selK==c.k?36:28}" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 110 110)" opacity="${selK&&selK!=c.k?.3:1}"/>`;off+=l;return s}).join('');
  return `<div class="dn"><svg viewBox="0 0 220 220">${a}<text x="110" y="110" text-anchor="middle" style="font-size:26px;font-weight:700;fill:var(--ink)">${f(tot,0)}</text><text x="110" y="132" text-anchor="middle" style="font-size:13px">جمع</text></svg><div class="dl">${items.map((c,i)=>`<div><s style="background:${COL[i%10]}"></s>${c.k}<b>${f(c.v/tot*100,0)}٪</b></div>`).join('')}</div></div>`}
 function draw(){const M=D.months[mk],all=M.cats;
- $('ptitle').textContent=({ov:'بودجه – '+M.label,rv:'اقلام نیازمند تایید – '+M.label,sl:'فروش',pr:'تولید',ad:'مشاور مدیریتی',pay:'لیست پرداخت',pyr:'حقوق و دستمزد'})[tab];
+ $('ptitle').textContent=({ov:'بودجه – '+M.label,rv:'اقلام نیازمند تایید – '+M.label,sl:'فروش',pr:'تولید',ad:'مشاور مدیریتی',pay:'لیست پرداخت',pyr:'حقوق و دستمزد',mat:'خرید مواد اولیه'})[tab];
  document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.t==tab?'on':'');
- $('flt').hidden=(tab=='sl'||tab=='pr'||tab=='ad'||tab=='pay'||tab=='pyr');$('rvbtn').textContent='اقلام نیازمند تایید ('+f(M.rev,0)+')';
+ $('flt').hidden=(tab=='sl'||tab=='pr'||tab=='ad'||tab=='pay'||tab=='pyr'||tab=='mat');$('rvbtn').textContent='اقلام نیازمند تایید ('+f(M.rev,0)+')';
  $('cat').innerHTML='<option value="">همه دسته‌ها</option>'+all.map(c=>`<option>${c.k}</option>`).join('');$('cat').value=sel;
- if(tab=='rv')return review(M);if(tab=='sl')return sales();if(tab=='pr')return prodTab();if(tab=='ad')return advisor();if(tab=='pay')return payTab();if(tab=='pyr')return payrollTab();
+ if(tab=='rv')return review(M);if(tab=='sl')return sales();if(tab=='pr')return prodTab();if(tab=='ad')return advisor();if(tab=='mat')return matTab();if(tab=='pay')return payTab();if(tab=='pyr')return payrollTab();
  const vis=all.filter(c=>!over||c.x>c.a),use=sel?all.filter(c=>c.k==sel):vis;
  const A=use.reduce((s,c)=>s+c.a,0),Q=use.reduce((s,c)=>s+(c.q||0),0),X=use.reduce((s,c)=>s+c.x,0),V=X-A,R=use.reduce((s,c)=>s+(c.p||0)+c.a-c.x,0),tot=all.reduce((s,c)=>s+c.x,0)||1;
  const mx=Math.max(...vis.map(c=>Math.max(c.a,c.x)),1);
@@ -143,7 +143,7 @@ function MET(){const S=D.sales2,R=D.rep,PRD=D.prod;if(!S||!R)return null;
  ths.forEach(t=>{let q=0,v=0;sm.forEach(m=>{const x=m.c[t];if(x){q+=x[0];v+=x[1]}});sale[t]={q,v,p:q?v/q*1000:0}});
  const pk=[...new Set(rm.flatMap(m=>Object.keys(m.th)))].sort((a,b)=>a-b);
  pk.forEach(t=>{let x=0,p=0,ex=0,ep=0;rm.forEach(m=>{const a=m.th[t],fc=PP(m)/(m.plan||1);if(a){x+=a[0];p+=a[1]*fc;ex+=a[2];ep+=a[3]*fc}});prod[t]={x,p,ex,ep,k:x>0?ex/x:null}});
- const pm=((PRD&&PRD.months)||[]).filter(m=>m.has&&m.raw[1]>0),slabT=sum(pm.map(m=>m.raw[1])),slab=slabT?sum(pm.map(m=>m.raw[2]))/slabT*1000:0;
+ const pm=((PRD&&PRD.months)||[]).filter(m=>m.has&&m.raw[1]>0),slabT=sum(pm.map(m=>m.raw[1])),slab0=slabT?sum(pm.map(m=>m.raw[2]))/slabT*1000:0,MTm=D.mat?Object.values(D.mat.months):null,slab=MTm&&sum(MTm.map(m=>m.t))?sum(MTm.map(m=>m.g))/sum(MTm.map(m=>m.t))/1e6:slab0;
  let hrs=0,eq=0;rm.forEach(m=>{hrs+=(m.avgHrs||0)*Number(m.end.slice(8,10));eq+=m.eqProd});const rate=hrs?eq/hrs:0;
  const rows=ths.filter(t=>sale[t].q>=100&&prod[t]&&prod[t].k).map(t=>{const sp=sale[t].p-slab,k=prod[t].k;return{t,q:sale[t].q,p:sale[t].p,sp,k,me:sp/k,mh:sp*rate/k/1000}}).sort((a,b)=>b.mh-a.mh);
  return{sm,rm,ths,sale,prod,pk,pm,slab,rate,rows}}
@@ -203,7 +203,7 @@ function advisor(){const M=MET();if(!M)return noProd();const R=M.rm,S=M.sm,last=
  const mainR=M.rows.filter(r=>r.q>=1000),best=mainR[0],worst=mainR[mainR.length-1],thin=M.rows.filter(r=>r.t<=12),mid=M.rows.filter(r=>r.t>=15&&r.t<=40),av=a=>a.length?sum(a.map(r=>r.mh))/a.length:0;
  const neg=M.rows.filter(r=>r.sp<0).concat(M.ths.filter(t=>M.sale[t].q>0&&M.sale[t].q<100&&M.sale[t].p-M.slab<0).map(t=>({t,sp:M.sale[t].p-M.slab,p:M.sale[t].p})));
  const niche=M.rows.length?M.rows.filter(r=>r.q<1000&&r.sp>sum(M.rows.map(x=>x.sp))/M.rows.length):[];
- const pr=m=>{const e=Object.entries(m.c).filter(([k])=>pl(k));const q=sum(e.map(x=>x[1][0]));return q?sum(e.map(x=>x[1][1]))/q*1000:0},fee=n=>{const x=M.pm.find(m=>m.name==n);return x?x.raw[3]:0};
+ const pr=m=>{const e=Object.entries(m.c).filter(([k])=>pl(k));const q=sum(e.map(x=>x[1][0]));return q?sum(e.map(x=>x[1][1]))/q*1000:0},fee=n=>{const mm=D.mat&&D.mat.months,kk=mm&&Object.keys(mm).find(k=>mm[k].name==n);if(kk)return mm[kk].g/mm[kk].t/1e6;const x=M.pm.find(m=>m.name==n);return x?x.raw[3]:0};
  const fm=S.filter(m=>fee(m.n)>0),m0=fm[0],m1=fm[fm.length-1];
  const cur=D.months[[...D.order].reverse().find(m=>D.months[m].n>0)||D.order[D.order.length-1]],ca=sum(cur.cats.map(c=>c.a)),cx=sum(cur.cats.map(c=>c.x)),cov=[...cur.cats].sort((a,b)=>(b.x-b.a)-(a.x-a.a))[0];
  const li=a=>a.filter(Boolean).map(x=>`<li>${x}</li>`).join('');
@@ -348,4 +348,26 @@ function payrollTab(){const PR=D.payroll;if(!PR||!PR.order.length)return noProd(
  }
  $('view').innerHTML=kpis+bar+body;
  document.querySelectorAll('.pvb button').forEach(b=>b.onclick=()=>{PV=b.dataset.v;payrollTab()})}
+
+function matTab(){const MT=D.mat;if(!MT)return noProd('فایل «مواد» (xlsb) را در پوشه input بگذارید؛ یک بار هم pip install pyxlsb را اجرا کنید.');
+ const ks=Object.keys(MT.months).sort(),ms=ks.map(k=>Object.assign({k},MT.months[k])),L=ms[ms.length-1],F0=ms[0],Pv=ms.length>1?ms[ms.length-2]:null,fee=m=>m.t?m.g/m.t/1e6:0,b1=n=>f(n/1e9,1),pcn=(a,b)=>b?sg((a/b-1)*100)+'٪':'—';
+ const tt=sum(ms.map(m=>m.t)),tg=sum(ms.map(m=>m.g)),ttax=sum(ms.map(m=>m.tax)),ttot=sum(ms.map(m=>m.tot)),avg=tt?tg/tt/1e6:0,openT=sum(Object.values(MT.open).map(x=>x[0]));
+ const sp=k=>{const S=D.sales2&&D.sales2.months[k];if(!S)return null;let q=0,v=0;Object.entries(S.cats).forEach(([c,x])=>{if(pl(c)){q+=x[0];v+=x[1]}});return q>50?v*1000/q:null};
+ const sups=Object.entries(MT.sup).sort((a,b)=>b[1][0]-a[1][0]),lastFee=s=>{for(let i=ks.length-1;i>=0;i--){const x=(MT.msup[ks[i]]||{})[s];if(x&&x[0]>0)return x[1]/x[0]/1e6}return 0};
+ const mrow=ms.map((m,i)=>{const p=i?ms[i-1]:null;return[m.name,f(m.t,0),f(m.g/1e9,1),f(fee(m),0),p?pcn(fee(m),fee(p)):'—',f(m.tax/1e9,1),f(m.tot/1e9,1),f(m.arr,0),`<span class="${Math.abs(m.t-m.arr)>500?'neg':''}">${sg(m.t-m.arr)}</span>`]});
+ const mtot=['جمع',f(tt,0),f(tg/1e9,1),f(avg,0),'',f(ttax/1e9,1),f(ttot/1e9,1),f(sum(ms.map(m=>m.arr)),0),sg(tt-sum(ms.map(m=>m.arr)))];
+ const srow=sups.map(([s,v])=>[s,f(v[0],0),f(v[0]/tt*100,0)+'٪',f(v[1]/1e9,1),f(v[1]/v[0]/1e6,0),f(lastFee(s),0),MT.open[s]?f(MT.open[s][0],0):'—']);
+ const lines=[{n:'قیمت خرید اسلب (فی)',c:'#1B4F8A',v:ms.map(fee)},{n:'میانگین قیمت فروش ورق',c:'#FF7F0E',v:ms.map(m=>sp(m.k))}];
+ const top3=sups.slice(0,3).map(x=>x[0]),ser=top3.map((s,i)=>({n:s,c:COL[i],v:ms.map(m=>((MT.msup[m.k]||{})[s]||[0])[0])}));ser.push({n:'سایر',c:COL[7],v:ms.map(m=>sum(Object.entries(MT.msup[m.k]||{}).filter(([s])=>!top3.includes(s)).map(([,x])=>x[0])))});
+ const ins=[];ins.push(`کل خرید فاکتورشده ${f(tt,0)} تن با مبلغ ناخالص ${b1(tg)} میلیارد ریال؛ مالیات و عوارض ${b1(ttax)} میلیارد (${f(ttax/tg*100,0)}٪ ناخالص).`);
+ ins.push(`فی میانگین از ${f(fee(F0),0)} در ${F0.name} به ${f(fee(L),0)} در ${L.name} رسیده (${pcn(fee(L),fee(F0))})${Pv?`؛ نسبت به ${Pv.name} ${pcn(fee(L),fee(Pv))}`:''}.`);
+ const spL=sp(L.k);if(spL)ins.push(`در ${L.name} میانگین قیمت فروش ورق ${f(spL,0)} در برابر فی اسلب ${f(fee(L),0)} میلیون ریال بر تن بوده؛ فاصله ${f(spL-fee(L),0)} (${f((spL-fee(L))/spL*100,0)}٪ قیمت فروش) و باید تبدیل، انرژی و دستمزد از آن پوشش داده شود.`);
+ ins.push(`${sups[0][0]} ${f(sups[0][1][0]/tt*100,0)}٪ خرید را دارد${sups[1]?` و ${sups[1][0]} ${f(sups[1][1][0]/tt*100,0)}٪`:''}؛ تمرکز بالا ریسک تامین و قدرت چانه‌زنی را کم می‌کند.`);
+ ins.push(`مانده قراردادهای باز ${f(openT,0)} تن است؛ فاکتور بیشتر از ورودی انبار ${f(MT.transit,0)} تن (در راه) و ورودی بدون فاکتور ${f(MT.need,0)} تن.`);
+ $('view').innerHTML=`<div class="kpis">${kp(f(tt,0),'کل خرید فاکتورشده (تن)')}${kp(b1(tg),'مبلغ ناخالص (میلیارد ریال)')}${kp(f(avg,0),'میانگین فی (میلیون ریال/تن)')}${kp(f(fee(L),0),'فی '+L.name+' ('+pcn(fee(L),fee(F0))+' نسبت به '+F0.name+')',Pv&&fee(L)>fee(Pv)*1.1)}${kp(f(openT,0),'مانده قراردادهای باز (تن)')}</div>
+ <div class="g12" style="grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr)">${P('خرید ماهانه اسلب (فاکتور) و ورودی انبار – مبلغ میلیارد ریال، فی میلیون ریال بر تن',tbl(['ماه','فاکتور (تن)','مبلغ ناخالص','فی میانگین','تغییر فی','مالیات و عوارض','جمع کل','ورودی انبار (تن)','فاکتور − ورودی (تن)'],mrow,mtot),'c7 big')}
+ ${P('قیمت خرید اسلب و قیمت فروش ورق (میلیون ریال بر تن)',lchart(ms.map(m=>m.name),lines,{W:640,H:240}),'c5',leg([['قیمت خرید اسلب (فی)','#1B4F8A'],['میانگین قیمت فروش ورق','#FF7F0E']]))}
+ ${P('خرید به تفکیک فروشنده',tbl(['فروشنده','تن','سهم','مبلغ (میلیارد)','فی میانگین','فی آخرین خرید','مانده قرارداد (تن)'],srow),'c5 big')}
+ ${P('خرید ماهانه به تفکیک فروشنده (تن)',vchart(ms.map(m=>m.name),ser,{stacked:true,W:520,H:200,pb:30}),'c4',leg(ser.map(x=>[x.n,x.c])))}
+ ${P('نکات تحلیلی',`<div class="ins">${ins.map(x=>`<div>${x}</div>`).join('')}</div>`,'c3')}</div>`}
 </script></body></html>
