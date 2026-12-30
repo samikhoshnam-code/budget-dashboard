@@ -146,7 +146,9 @@ function MET(){const S=D.sales2,R=D.rep,PRD=D.prod;if(!S||!R)return null;
  const pm=((PRD&&PRD.months)||[]).filter(m=>m.has&&m.raw[1]>0),slabT=sum(pm.map(m=>m.raw[1])),slab0=slabT?sum(pm.map(m=>m.raw[2]))/slabT*1000:0,MTm=D.mat?Object.values(D.mat.months):null,slab=MTm&&sum(MTm.map(m=>m.t))?sum(MTm.map(m=>m.g))/sum(MTm.map(m=>m.t))/1e6:slab0;
  let hrs=0,eq=0;rm.forEach(m=>{hrs+=(m.avgHrs||0)*Number(m.end.slice(8,10));eq+=m.eqProd});const rate=hrs?eq/hrs:0;
  const rows=ths.filter(t=>sale[t].q>=100&&prod[t]&&prod[t].k).map(t=>{const sp=sale[t].p-slab,k=prod[t].k;return{t,q:sale[t].q,p:sale[t].p,sp,k,me:sp/k,mh:sp*rate/k/1000}}).sort((a,b)=>b.mh-a.mh);
- return{sm,rm,ths,sale,prod,pk,pm,slab,rate,rows}}
+ const MTd=D.mat,mkk=MTd?Object.keys(MTd.months).sort():[],sk=S.order.filter(k=>mkk.includes(k)),lk=sk.length?sk[sk.length-1]:null,lf=lk&&MTd.months[lk].t?MTd.months[lk].g/MTd.months[lk].t/1e6:null;
+ rows.forEach(r=>{const c=lk&&S.months[lk].cats[r.t];r.ml=(c&&c[0]>=100&&lf!=null)?c[1]*1000/c[0]-lf:null});
+ return{sm,rm,ths,sale,prod,pk,pm,slab,rate,rows,lk,lf,lkn:lk?S.months[lk].name:''}}
 function lchart(labels,series,o={}){const W=o.W||640,H=o.H||250,pl_=34,pr=14,pt=14,pb=30,n=labels.length,st=(W-pl_-pr)/Math.max(n-1,1);
  const all=series.flatMap(x=>x.v.filter(y=>y!=null)),mn=o.min!=null?o.min:Math.min(...all)*.92,mx=o.max!=null?o.max:Math.max(...all)*1.05,y=v=>pt+(H-pt-pb)*(1-(v-mn)/((mx-mn)||1));
  let s=`<svg viewBox="0 0 ${W} ${H}">`;for(let k=0;k<=3;k++){const yy=pt+(H-pt-pb)*k/3;s+=`<line class="ax" x1="${pl_}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text x="${pl_-4}" y="${yy+4}" text-anchor="end">${f(mx-(mx-mn)*k/3,0)}</text>`}
@@ -208,28 +210,33 @@ function advisor(){const M=MET();if(!M)return noProd();const R=M.rm,S=M.sm,last=
  const cur=D.months[[...D.order].reverse().find(m=>D.months[m].n>0)||D.order[D.order.length-1]],ca=sum(cur.cats.map(c=>c.a)),cx=sum(cur.cats.map(c=>c.x)),cov=[...cur.cats].sort((a,b)=>(b.x-b.a)-(a.x-a.a))[0];
  const li=a=>a.filter(Boolean).map(x=>`<li>${x}</li>`).join('');
  const PMv=((D.prod&&D.prod.months)||[]).filter(m=>m.has),soldC=S.reduce((s,m)=>s+((m.c['سرورق']||[0])[0])+((m.c['پوسته اکسیدی']||[0])[0]),0),by=PMv.length?{pu:sum(PMv.map(m=>(m.pc&&m.pc['پوسته'])||0)),se:sum(PMv.map(m=>(m.pc&&m.pc['سرورق'])||0)),sold:soldC}:null;
- const prodL=[`تولید معادل تجمعی ${f(te,0)} تن از برنامه معادل ${f(tel,0)} تن (${f(te/tel*100,0)}٪)؛ تولید واقعی ${f(tp,0)} تن از ${f(tpl,0)} تن (${f(tp/tpl*100,0)}٪). ${pL}${hp}: ${f(last.eqProd/PE(last)*100,0)}٪ برنامه معادل تا این تاریخ.`,
-  `میانگین نورد روزانه ${pL} ${f(last.avgHrs,1)} ساعت (${f(last.avgHrs/24*100,0)}٪ ظرفیت) است؛ بهترین ماه ${bh.label.split(' ')[0]} با ${f(bh.avgHrs,1)} ساعت.`,
-  cr.length?`بیشترین علل توقف (جمع ماه‌ها): ${cr.map(c=>c[0]+' '+f(c[1]/60,0)+' ساعت').join('، ')}؛ سهم قطع برق شبکه از توقف‌های ثبت‌شده ${f((cause['قطع شبکه برق']||0)/ct*100,0)}٪.`:'',
-  g1[1]&&g2[1]?`تحقق برنامه ضخامت ۸ تا ۱۲: ${f(g1[0]/g1[1]*100,0)}٪ و ضخامت ۱۵ تا ۴۰: ${f(g2[0]/g2[1]*100,0)}٪؛ ${g1[0]/g1[1]>1.2&&g2[0]/g2[1]<.8?'برنامه ترکیب ضخامت‌ها با واقعیت فاصله دارد و باید بازنگری شود.':'ترکیب برنامه را با تقاضا تطبیق دهید.'}`:'',
-  by?`تولید جانبی: پوسته ${f(by.pu,0)} تن و سرورق ${f(by.se,0)} تن (${f((by.pu+by.se)/tp*100,1)}٪ تولید ورق)؛ فروش ثبت‌شده این دو ${f(by.sold,0)} تن است.`:'',
-  pv&&last.double!=null?`سهم تولید دوبار گرمایشی ${pL} ${f(last.double,0)}٪ (ماه قبل ${f(pv.double,0)}٪)؛ هر چه کمتر باشد مصرف انرژی کمتر است.`:''];
+ const MT=D.mat,PRL=D.payroll,pyk=PRL?PRL.order:[],pyL=pyk.length?PRL.months[pyk[pyk.length-1]]:null,pyP=pyk.length>1?PRL.months[pyk[pyk.length-2]]:null,eqOf=k=>{const r=D.rep&&D.rep.months[k];return r?r.eqProd:0};
+ const lcOf=(m,k)=>m&&eqOf(k)?(m.tot+m.share)/eqOf(k)/1e6:0,lcL=lcOf(pyL,pyk[pyk.length-1]),lcP=lcOf(pyP,pyk[pyk.length-2]);
+ const supS=MT?Object.entries(MT.sup).sort((a,b)=>b[1][0]-a[1][0]):[],mtt=MT?sum(Object.values(MT.months).map(m=>m.t)):0;
+ const lows=M.rows.filter(r=>r.ml!=null).sort((a,b)=>a.ml-b.ml),mainL=lows.filter(r=>r.q>=1000);
+ const prodL=[`تولید معادل ${f(te,0)} تن از برنامه معادل ${f(tel,0)} تن (${f(te/tel*100,0)}٪)؛ تولید واقعی ${f(tp,0)} از ${f(tpl,0)} تن (${f(tp/tpl*100,0)}٪). ${pL}${hp}: ${f(last.eqProd/PE(last)*100,0)}٪ برنامه معادل.`,
+  `نورد روزانه ${pL} ${f(last.avgHrs,1)} ساعت (${f(last.avgHrs/24*100,0)}٪ ظرفیت)؛ بهترین ماه ${bh.label.split(' ')[0]} با ${f(bh.avgHrs,1)}. سهم دوبار گرمایشی ${f(last.double||0,0)}٪.`,
+  cr.length?`بیشترین توقف: ${cr.map(c=>c[0]+' '+f(c[1]/60,0)+' ساعت').join('، ')}؛ قطع برق شبکه ${f((cause['قطع شبکه برق']||0)/ct*100,0)}٪ توقف‌ها.`:'',
+  g1[1]&&g2[1]?`تحقق برنامه ضخامت ۸ تا ۱۲: ${f(g1[0]/g1[1]*100,0)}٪ و ۱۵ تا ۴۰: ${f(g2[0]/g2[1]*100,0)}٪؛ ${g1[0]/g1[1]>1.2&&g2[0]/g2[1]<.8?'ترکیب برنامه با واقعیت فاصله دارد.':'ترکیب برنامه را با تقاضا تطبیق دهید.'}`:'',
+  pyL&&lcL?`هزینه حقوق (ناخالص + سهم کارفرما) هر تن معادل ${f(lcL,1)} میلیون ریال در ${pyL.label.split(' ')[0]}${lcP?` (ماه قبل ${f(lcP,1)})`:''}؛ اضافه‌کاری ${f(pyL.g.ot/pyL.g.base*100,0)}٪ حقوق پایه و ${f(pyL.ot[1]/pyL.hc,0)} ساعت هر نفر.`:''];
  const salL=[`فروش تجمعی ${f(tq,0)} تن و ${f(tv,0)} میلیارد ریال؛ میانگین قیمت ${f(tv/tq*1000,0)} میلیون ریال بر تن.`,
   `سه ضخامت برتر ${t3.map(T).join('، ')} با ${f(sh3,0)}٪ مبلغ فروش؛ تمرکز بالا ریسک وابستگی به این بازار را بالا می‌برد.`,
   a1&&a0?`${a1.n} نسبت به ${a0.n}: مبلغ فروش ${sg((mt(a1)/mt(a0)-1)*100)}٪ و تناژ ${sg((mq(a1)/mq(a0)-1)*100)}٪.`:'',
-  build.length||drain.length?`موجودی (تولید منهای فروش، تجمعی): ${build.length?'انباشت در ضخامت '+build.map(x=>T(x[0])+' ('+f(x[1],0)+' تن)').join('، '):''}${build.length&&drain.length?'؛ ':''}${drain.length?'برداشت از موجودی در ضخامت '+drain.map(x=>T(x[0])+' ('+f(-x[1],0)+' تن)').join('، '):''}.`:''];
- const mkL=[best?`بین ضخامت‌های پرفروش (بالای ۱٬۰۰۰ تن)، بیشترین سود ناخالص به‌ازای هر ساعت نورد مربوط به ضخامت ${T(best.t)} (${f(best.mh,1)} میلیارد ریال) و کمترین مربوط به ضخامت ${T(worst.t)} (${f(worst.mh,1)}) است.`:'',
-  thin.length&&mid.length?`ضخامت‌های نازک (۸ تا ۱۲) قیمت بالاتری دارند ولی زمان نورد بیشتری می‌گیرند؛ سود به‌ازای ساعت آن‌ها ${f(av(thin),1)} در برابر ${f(av(mid),1)} میلیارد برای ضخامت ۱۵ تا ۴۰ است.`:'',
+  build.length||drain.length?`موجودی (تولید منهای فروش): ${build.length?'انباشت در ضخامت '+build.map(x=>T(x[0])+' ('+f(x[1],0)+' تن)').join('، '):''}${build.length&&drain.length?'؛ ':''}${drain.length?'برداشت در ضخامت '+drain.map(x=>T(x[0])+' ('+f(-x[1],0)+' تن)').join('، '):''}.`:'',
+  by?`پوسته و سرورق: تولید ${f(by.pu+by.se,0)} تن (${f((by.pu+by.se)/tp*100,1)}٪ تولید ورق) و فروش ثبت‌شده ${f(by.sold,0)} تن.`:''];
+ const mkL=[best?`بین ضخامت‌های پرفروش (بالای ۱٬۰۰۰ تن) بیشترین سود به‌ازای ساعت نورد ضخامت ${T(best.t)} (${f(best.mh,1)} میلیارد ریال) و کمترین ضخامت ${T(worst.t)} (${f(worst.mh,1)}) است.`:'',
+  mainL.length?`با قیمت فروش و اسلب ${M.lkn} (اسلب ${f(M.lf,0)} میلیون ریال بر تن) کمترین حاشیه ضخامت ${mainL.slice(0,3).map(r=>T(r.t)+' ('+f(r.ml,0)+')').join('، ')} و بیشترین ضخامت ${[...mainL].reverse().slice(0,2).map(r=>T(r.t)+' ('+f(r.ml,0)+')').join('، ')} است.`:'',
   niche.length?`ضخامت ${niche.map(r=>T(r.t)).join('، ')} حجم کم ولی حاشیه بالا دارد؛ فرصت بازاریابی هدفمند.`:'',
   neg.length?`ضخامت ${neg.map(r=>T(r.t)).join('، ')} با میانگین قیمت کمتر از هزینه اسلب فروخته شده؛ قیمت‌گذاری یا ادامه فروش را بازنگری کنید.`:''];
- const finL=[m0&&m1&&m0!=m1?`قیمت اسلب فاکتورشده از ${f(fee(m0.n),0)} (${m0.n}) به ${f(fee(m1.n),0)} (${m1.n}) میلیون ریال بر تن رسید (${sg((fee(m1.n)/fee(m0.n)-1)*100)}٪)، در حالی که میانگین قیمت فروش ورق ${sg((pr(m1)/pr(m0)-1)*100)}٪ تغییر کرد.`:'',
-  m1?`حاشیه ناخالص تقریبی (فروش منهای اسلب) ${m1.n}: ${f(pr(m1)-fee(m1.n),0)} میلیون ریال بر تن (${f((pr(m1)-fee(m1.n))/pr(m1)*100,0)}٪ قیمت فروش).`:'',
+ const finL=[m0&&m1&&m0!=m1?`فی اسلب از ${f(fee(m0.n),0)} (${m0.n}) به ${f(fee(m1.n),0)} (${m1.n}) میلیون ریال بر تن رسید (${sg((fee(m1.n)/fee(m0.n)-1)*100)}٪)؛ میانگین قیمت فروش ورق ${sg((pr(m1)/pr(m0)-1)*100)}٪ تغییر کرد.`:'',
+  m1?`حاشیه ناخالص تقریبی ${m1.n}: ${f(pr(m1)-fee(m1.n),0)} میلیون ریال بر تن (${f((pr(m1)-fee(m1.n))/pr(m1)*100,0)}٪ قیمت فروش).`:'',
+  supS.length?`فروشنده اصلی اسلب ${supS[0][0]} با ${f(supS[0][1][0]/mtt*100,0)}٪ خرید است؛ فاکتور بیش از ورودی انبار ${f(MT.transit,0)} تن (در راه) و ورودی بدون فاکتور ${f(MT.need,0)} تن.`:'',
   `بودجه ${cur.label}: ${f(cx,0)} از ${f(ca,0)} میلیارد (${f(cx/ca*100,0)}٪)؛ بیشترین اضافه‌مصرف ${cov.k} (${sg(cov.x-cov.a)} میلیارد).`,
-  'این تحلیل بر پایه قیمت اسلب فاکتورشده است و هزینه انرژی، دستمزد، غلتک و فروش ضایعات را شامل نمی‌شود.'];
+  pyL?`جمع پرداختی حقوق ${pyL.label.split(' ')[0]} ${f((pyL.alh+pyL.pay)/1e9,0)} میلیارد ریال${pyP?` (${sg(((pyL.alh+pyL.pay)/(pyP.alh+pyP.pay)-1)*100)}٪ نسبت به ماه قبل)`:''}؛ هزینه کل با سهم کارفرما ${f((pyL.tot+pyL.share)/1e9,0)} میلیارد.`:''];
  const hr=M.rows;
- $('view').innerHTML=`<div class="g12">${P('سودآوری ضخامت‌ها (تجمعی – مرتب بر اساس سود به‌ازای ساعت نورد)',tbl(['ضخامت','فروش (تن)','قیمت (م.ر/تن)','حاشیه (م.ر/تن)','ضریب نورد','سود/ساعت نورد (میلیارد)'],hr.map((r,i)=>['ضخامت '+T(r.t),f(r.q,0),f(r.p,0),`<span class="${r.sp<0?'neg':''}">${f(r.sp,0)}</span>`,f(r.k,2),`<b ${i==0?'style="color:var(--o)"':''}>${f(r.mh,1)}</b>`])),'c8','<div class="mut" style="margin-top:4px;line-height:1.55"><b>حاشیه</b> = میانگین قیمت فروش هر تن − میانگین قیمت اسلب فاکتورشده برای هر تن؛ <b>هزینه‌های تبدیل</b> (انرژی، دستمزد، غلتک و ...) و فروش ضایعات در آن نیست، پس حاشیه ناخالص تقریبی است و سود خالص نیست. <b>ضریب نورد</b> = تولید معادل ÷ تولید واقعی همان ضخامت (هرچه بیشتر، وقت نورد بیشتری برای هر تن لازم است). <b>سود/ساعت نورد</b> = حاشیه ÷ ضریب نورد × تناژ معادلِ تولیدشده در هر ساعت نورد.</div>')}
+ $('view').innerHTML=`<div class="g12">${P('سودآوری ضخامت‌ها (تجمعی – مرتب بر اساس سود به‌ازای ساعت نورد)',tbl(['ضخامت','فروش (تن)','قیمت (م.ر/تن)','حاشیه (م.ر/تن)'].concat(M.lk?['حاشیه '+M.lkn]:[],['ضریب نورد','سود/ساعت نورد (میلیارد)']),hr.map((r,i)=>['ضخامت '+T(r.t),f(r.q,0),f(r.p,0),`<span class="${r.sp<0?'neg':''}">${f(r.sp,0)}</span>`].concat(M.lk?[r.ml==null?'—':`<span class="${r.ml<0?'neg':''}">${f(r.ml,0)}</span>`]:[],[f(r.k,2),`<b ${i==0?'style="color:var(--o)"':''}>${f(r.mh,1)}</b>`]))),'c8','<div class="mut" style="margin-top:4px;line-height:1.55"><b>حاشیه</b> = میانگین قیمت فروش هر تن − میانگین قیمت اسلب فاکتورشده برای هر تن؛ <b>هزینه‌های تبدیل</b> (انرژی، دستمزد، غلتک و ...) و فروش ضایعات در آن نیست، پس حاشیه ناخالص تقریبی است و سود خالص نیست. <b>ضریب نورد</b> = تولید معادل ÷ تولید واقعی همان ضخامت (هرچه بیشتر، وقت نورد بیشتری برای هر تن لازم است). <b>سود/ساعت نورد</b> = حاشیه ÷ ضریب نورد × تناژ معادلِ تولیدشده در هر ساعت نورد. <b>حاشیه آخرین ماه</b> = قیمت فروش همان ماه − فی اسلب همان ماه (ضخامت‌های با حداقل ۱۰۰ تن فروش).</div>')}
  ${P('سود ناخالص به‌ازای هر ساعت نورد (میلیارد ریال)',vchart(hr.map(r=>T(r.t)).reverse(),[{n:'سود/ساعت',c:'var(--b)',v:hr.map(r=>r.mh).reverse(),cc:hr.map(r=>r===best?'#FF7F0E':null).reverse()}],{W:520,H:240,pb:30}),'c4')}
- ${P('مشاور تولید',`<ul class="adv">${li(prodL)}</ul>`,'c3')}${P('مشاور فروش',`<ul class="adv">${li(salL)}</ul>`,'c3')}${P('مشاور بازاریابی',`<ul class="adv">${li(mkL)}</ul>`,'c3')}${P('مدیر مالی',`<ul class="adv">${li(finL)}</ul>`,'c3')}</div>`}
+ ${P('مشاور تولید',`<ul class="adv">${li(prodL)}</ul>`,'c3')}${P('مشاور فروش',`<ul class="adv">${li(salL)}</ul>`,'c3')}${P('مشاور بازاریابی',`<ul class="adv">${li(mkL)}</ul>`,'c3')}${P('مدیر مالی و خرید',`<ul class="adv">${li(finL)}</ul>`,'c3')}</div>`}
 
 /* مولد ساده xlsx (بدون کتابخانه): rows = آرایه‌ای از آرایه‌ها؛ عدد = ستون عددی؛ bold = شماره ردیف‌های پررنگ؛ widths = عرض ستون‌ها */
 const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -356,18 +363,18 @@ function matTab(){const MT=D.mat;if(!MT)return noProd('فایل «مواد» (xl
  const sups=Object.entries(MT.sup).sort((a,b)=>b[1][0]-a[1][0]),lastFee=s=>{for(let i=ks.length-1;i>=0;i--){const x=(MT.msup[ks[i]]||{})[s];if(x&&x[0]>0)return x[1]/x[0]/1e6}return 0};
  const mrow=ms.map((m,i)=>{const p=i?ms[i-1]:null;return[m.name,f(m.t,0),f(m.g/1e9,1),f(fee(m),0),p?pcn(fee(m),fee(p)):'—',f(m.tax/1e9,1),f(m.tot/1e9,1),f(m.arr,0),`<span class="${Math.abs(m.t-m.arr)>500?'neg':''}">${sg(m.t-m.arr)}</span>`]});
  const mtot=['جمع',f(tt,0),f(tg/1e9,1),f(avg,0),'',f(ttax/1e9,1),f(ttot/1e9,1),f(sum(ms.map(m=>m.arr)),0),sg(tt-sum(ms.map(m=>m.arr)))];
- const srow=sups.map(([s,v])=>[s,f(v[0],0),f(v[0]/tt*100,0)+'٪',f(v[1]/1e9,1),f(v[1]/v[0]/1e6,0),f(lastFee(s),0),MT.open[s]?f(MT.open[s][0],0):'—']);
+ const srow=sups.map(([s,v])=>[s,f(v[0],0),f(v[0]/tt*100,0)+'٪',f(v[1]/1e9,1),f(v[1]/v[0]/1e6,0),f(lastFee(s),0)]);
  const lines=[{n:'قیمت خرید اسلب (فی)',c:'#1B4F8A',v:ms.map(fee)},{n:'میانگین قیمت فروش ورق',c:'#FF7F0E',v:ms.map(m=>sp(m.k))}];
  const top3=sups.slice(0,3).map(x=>x[0]),ser=top3.map((s,i)=>({n:s,c:COL[i],v:ms.map(m=>((MT.msup[m.k]||{})[s]||[0])[0])}));ser.push({n:'سایر',c:COL[7],v:ms.map(m=>sum(Object.entries(MT.msup[m.k]||{}).filter(([s])=>!top3.includes(s)).map(([,x])=>x[0])))});
  const ins=[];ins.push(`کل خرید فاکتورشده ${f(tt,0)} تن با مبلغ ناخالص ${b1(tg)} میلیارد ریال؛ مالیات و عوارض ${b1(ttax)} میلیارد (${f(ttax/tg*100,0)}٪ ناخالص).`);
  ins.push(`فی میانگین از ${f(fee(F0),0)} در ${F0.name} به ${f(fee(L),0)} در ${L.name} رسیده (${pcn(fee(L),fee(F0))})${Pv?`؛ نسبت به ${Pv.name} ${pcn(fee(L),fee(Pv))}`:''}.`);
  const spL=sp(L.k);if(spL)ins.push(`در ${L.name} میانگین قیمت فروش ورق ${f(spL,0)} در برابر فی اسلب ${f(fee(L),0)} میلیون ریال بر تن بوده؛ فاصله ${f(spL-fee(L),0)} (${f((spL-fee(L))/spL*100,0)}٪ قیمت فروش) و باید تبدیل، انرژی و دستمزد از آن پوشش داده شود.`);
  ins.push(`${sups[0][0]} ${f(sups[0][1][0]/tt*100,0)}٪ خرید را دارد${sups[1]?` و ${sups[1][0]} ${f(sups[1][1][0]/tt*100,0)}٪`:''}؛ تمرکز بالا ریسک تامین و قدرت چانه‌زنی را کم می‌کند.`);
- ins.push(`مانده قراردادهای باز ${f(openT,0)} تن است؛ فاکتور بیشتر از ورودی انبار ${f(MT.transit,0)} تن (در راه) و ورودی بدون فاکتور ${f(MT.need,0)} تن.`);
- $('view').innerHTML=`<div class="kpis">${kp(f(tt,0),'کل خرید فاکتورشده (تن)')}${kp(b1(tg),'مبلغ ناخالص (میلیارد ریال)')}${kp(f(avg,0),'میانگین فی (میلیون ریال/تن)')}${kp(f(fee(L),0),'فی '+L.name+' ('+pcn(fee(L),fee(F0))+' نسبت به '+F0.name+')',Pv&&fee(L)>fee(Pv)*1.1)}${kp(f(openT,0),'مانده قراردادهای باز (تن)')}</div>
+ ins.push(`فاکتور بیشتر از ورودی انبار ${f(MT.transit,0)} تن (احتمالاً در راه) و ورودی بدون فاکتور ${f(MT.need,0)} تن است.`);
+ $('view').innerHTML=`<div class="kpis">${kp(f(tt,0),'کل خرید فاکتورشده (تن)')}${kp(b1(tg),'مبلغ ناخالص (میلیارد ریال)')}${kp(f(avg,0),'میانگین فی (میلیون ریال/تن)')}${kp(f(fee(L),0),'فی '+L.name+' ('+pcn(fee(L),fee(F0))+' نسبت به '+F0.name+')',Pv&&fee(L)>fee(Pv)*1.1)}${kp(f(sum(ms.map(m=>m.arr)),0),'ورودی انبار تجمعی (تن)')}</div>
  <div class="g12" style="grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr)">${P('خرید ماهانه اسلب (فاکتور) و ورودی انبار – مبلغ میلیارد ریال، فی میلیون ریال بر تن',tbl(['ماه','فاکتور (تن)','مبلغ ناخالص','فی میانگین','تغییر فی','مالیات و عوارض','جمع کل','ورودی انبار (تن)','فاکتور − ورودی (تن)'],mrow,mtot),'c7 big')}
  ${P('قیمت خرید اسلب و قیمت فروش ورق (میلیون ریال بر تن)',lchart(ms.map(m=>m.name),lines,{W:640,H:240}),'c5',leg([['قیمت خرید اسلب (فی)','#1B4F8A'],['میانگین قیمت فروش ورق','#FF7F0E']]))}
- ${P('خرید به تفکیک فروشنده',tbl(['فروشنده','تن','سهم','مبلغ (میلیارد)','فی میانگین','فی آخرین خرید','مانده قرارداد (تن)'],srow),'c5 big')}
+ ${P('خرید به تفکیک فروشنده',tbl(['فروشنده','تن','سهم','مبلغ (میلیارد)','فی میانگین','فی آخرین خرید'],srow),'c5 big')}
  ${P('خرید ماهانه به تفکیک فروشنده (تن)',vchart(ms.map(m=>m.name),ser,{stacked:true,W:520,H:200,pb:30}),'c4',leg(ser.map(x=>[x.n,x.c])))}
  ${P('نکات تحلیلی',`<div class="ins">${ins.map(x=>`<div>${x}</div>`).join('')}</div>`,'c3')}</div>`}
 </script></body></html>
